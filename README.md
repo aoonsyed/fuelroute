@@ -10,11 +10,11 @@ GET /api/route?start=Los Angeles, CA&finish=New York, NY
 ```jsonc
 {
   "map_url": "https://.../?start=...&finish=...",   // open it to see the map
-  "distance_miles": 2794.3,
-  "total_fuel_cost": 870.57,
+  "distance_miles": 2795.8,
+  "total_fuel_cost": 878.42,
   "fuel_stops": [
-    { "stop": 1, "name": "MAVERIK COUNTRY STORE #628", "city": "Las Vegas", "state": "NV", "route_mile": 253.1,
-      "price_per_gallon": 3.356, "gallons": 41.54, "cost": 139.41, ... },
+    { "stop": 1, "city": "Jean", "state": "NV", "route_mile": 232.7,
+      "gallons": 44.18, "cost": 152.82, ... },
     ...
   ],
   "map": { "type": "FeatureCollection", ... },      // the same map as GeoJSON
@@ -22,7 +22,7 @@ GET /api/route?start=Los Angeles, CA&finish=New York, NY
 }
 ```
 
-The numbers above come from a simplified copy of the route, so a live answer can differ a little.
+Try it live: <https://fuelroute-six.vercel.app>. The numbers above are from the live API on 26 December 2026.
 
 ## Run it
 
