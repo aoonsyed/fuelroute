@@ -1,0 +1,319 @@
+{
+  "info": {
+    "name": "Fuel Route API",
+    "description": "Run the server, then send the requests from top to bottom. Change base_url to test the hosted version.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Coast to coast",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/route?start=Los Angeles, CA&finish=New York, NY",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route"
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Los Angeles, CA"
+            },
+            {
+              "key": "finish",
+              "value": "New York, NY"
+            }
+          ]
+        },
+        "description": "Several fuel stops, because the range is 500 miles."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const answer = pm.response.json();",
+              "pm.test('answers with 200', () => pm.response.to.have.status(200));",
+              "pm.test('never buys more than the 50 gallon tank', () => answer.fuel_stops.forEach((s) => pm.expect(s.gallons).to.be.at.most(50)));",
+              "pm.test('at most one routing call', () => pm.expect(answer.performance.routing_api_calls).to.be.at.most(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Same trip again, no routing call",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/route?start=Los Angeles, CA&finish=New York, NY",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route"
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Los Angeles, CA"
+            },
+            {
+              "key": "finish",
+              "value": "New York, NY"
+            }
+          ]
+        },
+        "description": "The route is remembered for a day."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const answer = pm.response.json();",
+              "pm.test('answers with 200', () => pm.response.to.have.status(200));",
+              "pm.test('no routing call', () => pm.expect(answer.performance.routing_api_calls).to.eql(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Trip with a JSON body",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/route",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route"
+          ]
+        },
+        "description": "POST works too.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Chicago, IL\",\n  \"finish\": \"Dallas, TX\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const answer = pm.response.json();",
+              "pm.test('answers with 200', () => pm.response.to.have.status(200));",
+              "pm.test('never buys more than the 50 gallon tank', () => answer.fuel_stops.forEach((s) => pm.expect(s.gallons).to.be.at.most(50)));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Leave with a full tank",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/route?start=Chicago, IL&finish=Dallas, TX&starting_gallons=50",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route"
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Chicago, IL"
+            },
+            {
+              "key": "finish",
+              "value": "Dallas, TX"
+            },
+            {
+              "key": "starting_gallons",
+              "value": "50"
+            }
+          ]
+        },
+        "description": "Only the fuel bought on the way is paid for."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const answer = pm.response.json();",
+              "pm.test('answers with 200', () => pm.response.to.have.status(200));",
+              "pm.test('buys less than it uses', () => pm.expect(answer.total_gallons_bought).to.be.below(answer.gallons_used));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Absolute lowest price, any number of stops",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/route?start=Chicago, IL&finish=Dallas, TX&stop_cost=0",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route"
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Chicago, IL"
+            },
+            {
+              "key": "finish",
+              "value": "Dallas, TX"
+            },
+            {
+              "key": "stop_cost",
+              "value": "0"
+            }
+          ]
+        },
+        "description": "Compare the total and the number of stops with request 3."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const answer = pm.response.json();",
+              "pm.test('answers with 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. ZIP codes and coordinates",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/route?start=60601&finish=32.78,-96.80",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route"
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "60601"
+            },
+            {
+              "key": "finish",
+              "value": "32.78,-96.80"
+            }
+          ]
+        },
+        "description": "Also found without an internet call."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const answer = pm.response.json();",
+              "pm.test('answers with 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Outside the USA",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/route?start=43.65,-79.38&finish=Dallas, TX",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "route"
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "43.65,-79.38"
+            },
+            {
+              "key": "finish",
+              "value": "Dallas, TX"
+            }
+          ]
+        },
+        "description": "Toronto is refused."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const answer = pm.response.json();",
+              "pm.test('explains the problem', () => { pm.response.to.have.status(400); pm.expect(answer.error).to.be.a('string'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    }
+  ]
+}

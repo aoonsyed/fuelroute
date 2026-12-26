@@ -1,0 +1,7 @@
+-r requirements.txt
+pytest>=8
+pytest-django>=4.9
+ruff>=0.9
+# Only needed to rebuild fuel/data with "python manage.py build_data"
+geonamescache==3.0.2
+zipcodes==3.0.1
